@@ -8,34 +8,48 @@ use App\Models\Pokemon;
 
 class ImportPokemon extends Command
 {
-    protected $signature = 'pokemon:import';
+    protected $signature = 'pokemon:import {--count=151 : Number of Pokemon to import}';
     protected $description = 'Import pokemon from PokéAPI';
 
-    public function handle(): void
+    public function handle()
     {
-        $this->info('Importing Pokemon...');
+        $count = $this->option('count');
 
-        $list = Http::get('https://pokeapi.co/api/v2/pokemon?limit=50')
-            ->json()['results'];
+        $this->info("Importing {$count} Pokémon...");
 
-        foreach ($list as $item) {
+        $bar = $this->output->createProgressBar($count);
 
-            $details = Http::get($item['url'])->json();
+        for ($i = 1; $i <= $count; $i++) {
+            try {
+                $response = Http::get("https://pokeapi.co/api/v2/pokemon/{$i}");
 
-            Pokemon::updateOrCreate(
-                ['name' => $details['name']],
-                [
-                    'image' => $details['sprites']['front_default'],
-                    'types' => collect($details['types'])->pluck('type.name')->implode(', '),
-                    'abilities' => collect($details['abilities'])->pluck('ability.name')->implode(', '),
-                    'height' => $details['height'],
-                    'weight' => $details['weight'],
-                ]
-            );
+                if ($response->successful()) {
+                    $data = $response->json();
 
-            $this->line('Imported: ' . $details['name']);
+                    Pokemon::updateOrCreate(
+                        ['id' => $data['id']],
+                        [
+                            'name' => $data['name'],
+                            'types' => collect($data['types'])->pluck('type.name')->implode(', '),
+                            'abilities' => collect($data['abilities'])->pluck('ability.name')->implode(', '),
+                            'height' => $data['height'] / 10, // Convert to meters
+                            'weight' => $data['weight'] / 10, // Convert to kg
+                            'image' => $data['sprites']['other']['official-artwork']['front_default']
+                                    ?? $data['sprites']['front_default']
+                        ]
+                    );
+
+                    $bar->advance();
+                }
+            } catch (\Exception $e) {
+                $this->error("Failed to import Pokémon #{$i}: " . $e->getMessage());
+            }
+
+            usleep(500000); // 0.5 second delay to be nice to the API
         }
 
-        $this->info('Done!');
+        $bar->finish();
+        $this->newLine();
+        $this->info('Import complete!');
     }
 }
