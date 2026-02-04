@@ -58,7 +58,7 @@ class ListPokemon extends ListRecords
     }
     protected function getDefaultTableRecordsPerPage(): int
     {
-        return 36;  // default: 36 per page
+        return 36;  // or 15, 50, etc.
     }
     protected string $view = 'filament.resources.pokemon-resource.pages.list-pokemons';
 }

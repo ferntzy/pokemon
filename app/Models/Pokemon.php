@@ -13,5 +13,6 @@ class Pokemon extends Model
         'abilities',
         'height',
         'weight',
+        'description',
     ];
 }

@@ -46,7 +46,7 @@
                     </div>
                 @endforeach
             </div>
-
+            <br>
             @if($pokemons->isEmpty())
                 <div class="mt-6 text-center text-gray-500 dark:text-gray-400">No Pokémon found.</div>
             @endif

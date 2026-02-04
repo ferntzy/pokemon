@@ -10,10 +10,13 @@ class ViewPokemon extends ViewRecord
 {
     protected static string $resource = PokemonResource::class;
 
-    protected function getHeaderActions(): array
-    {
-        return [
-            EditAction::make(),
-        ];
-    }
+    // Use a custom Blade view for the record page
+    protected string $view = 'filament.resources.pokemon-resource.pages.view-pokemon';
+
+    // protected function getHeaderActions(): array
+    // {
+    //     return [
+    //         EditAction::make(),
+    //     ];
+    // }
 }
