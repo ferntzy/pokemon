@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('pokemon', function (Blueprint $table) {
             $table->id();
+            $table->string('name')->unique();
+            $table->string('image')->nullable();
+            $table->string('types')->nullable();
+            $table->string('abilities')->nullable();
+            $table->integer('height')->nullable();
+            $table->integer('weight')->nullable();
             $table->timestamps();
         });
     }
