@@ -47,6 +47,13 @@
                 @endforeach
             </div>
 
+            @if($pokemons->isEmpty())
+                <div class="mt-6 text-center text-gray-500 dark:text-gray-400">No Pokémon found.</div>
+            @endif
+
+            <div class="mt-6">
+                <x-filament::pagination :paginator="$pokemons" class="our-filament-pagination" />
+            </div>
         </div>
 
         <!-- This is just a helper div so Livewire knows the component has one root -->
@@ -108,6 +115,7 @@
                             </div>
                         </div>
                     </div>
+
                 `,
                     showConfirmButton: false,
                     background: document.documentElement.classList.contains('dark') ? '#1f2937' : '#ffffff',
